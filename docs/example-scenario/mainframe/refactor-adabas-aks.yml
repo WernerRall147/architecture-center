@@ -1,15 +1,16 @@
 ### YamlMime:Architecture
 metadata:
   title: Refactor mainframe computer systems that run Adabas & Natural
-  titleSuffix: Azure Example Scenarios
   description: Learn how to modernize mainframe computer systems that run Adabas & Natural and move them to the cloud.
-  author: Mvrs
-  ms.author: marlon.johnson 
-  ms.date: 12/01/2023
+  author: swread
+  ms.author: sread
+  ms.date: 02/12/2026
   ms.topic: example-scenario
-  ms.service: architecture-center
   ms.subservice: example-scenario
-  ms.custom: fcp 
+  ms.custom: arb-containers
+  ms.collection:
+    - migration
+    - onprem-to-azure
 azureCategories:
   - migration
   - databases
@@ -23,4 +24,4 @@ name: Refactor mainframe computer systems that run Adabas & Natural
 summary: Learn how to modernize mainframe computer systems that run Adabas & Natural and move them to the cloud.
 thumbnailUrl: /azure/architecture/browse/thumbs/mainframe-software-ag-azure-refactor.png
 content: |
-  [!include[](refactor-adabas-aks-content.md)]
+  [!INCLUDE[](refactor-adabas-aks-content.md)]

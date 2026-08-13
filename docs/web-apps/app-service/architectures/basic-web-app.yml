@@ -1,31 +1,24 @@
 ### YamlMime:Architecture
 metadata:
-  title: Basic web application
-  titleSuffix: Azure Reference Architectures
+  title: Basic Web Application
   description: Learn about proven practices for deploying web applications that use Azure App Service and Azure SQL Database.
-  author: josevarela
-  ms.author: josev
-  ms.date: 08/23/2022
-  ms.reviewer: ssumner
+  author: claytonsiemens77
+  ms.author: pnp
+  ms.date: 10/10/2025
   ms.topic: reference-architecture
-  ms.service: architecture-center
   ms.subservice: reference-architecture
   ms.category:
     - web
-  ms.custom:
-    - reference-architecture
-    - internal-intro
-    - deployable
-    - 2021-refresh
+  ms.custom: arb-web
+  ai-usage: ai-assisted
 name: Basic web application
 azureCategories:
   - web
 summary: Learn about proven practices for deploying web applications that use Azure App Service and Azure SQL Database.
 products:
   - azure-app-service
-  - azure-key-vault
   - azure-monitor
   - azure-sql-database
-thumbnailUrl: /azure/architecture/browse/thumbs/basic-web-app.png
+thumbnailUrl: /azure/architecture/browse/thumbs/basic-app-service-architecture-flow.png
 content: |
-   [!include[](basic-web-app-content.md)]
+   [!INCLUDE[](basic-web-app-content.md)]

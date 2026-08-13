@@ -1,131 +1,178 @@
 ---
-title: Azure Kubernetes Service (AKS) design
-titleSuffix: Azure Architecture Center
-description: An overview of Microsoft Azure Kubernetes Service (AKS) guidance offerings ranging from &quot;just starting out&quot;, to production, and through sustained operations.
-author: ckittel
-ms.author: chkittel
-ms.date: 07/28/2022
-ms.topic: reference-architecture
-ms.service: architecture-center
-ms.subservice: reference-architecture
-categories:
-  - containers
-products:
-  - azure-kubernetes-service
-ms.custom:
-  - overview
-  - e2e-aks
+title: Azure Kubernetes Service (AKS) - Planning
+description: Learn how to plan, design, and operate Azure Kubernetes Service (AKS) clusters, from foundational concepts to production-ready implementations with AKS Automatic as the recommended default.
+author: francisnazareth
+ms.author: fnazaret
+ms.date: 06/26/2025
+ms.update-cycle: 1095-days
+ms.topic: concept-article
+ms.subservice: architecture-guide
+ms.custom: arb-containers
 ---
 
-# Azure Kubernetes Service (AKS) architecture design
+# Azure Kubernetes Service (AKS) - Plan your design and operations
 
-Kubernetes is an open-source system for automating deployment, scaling, and management of containerized applications. [Azure Kubernetes Service (AKS)](/azure/aks/) makes it simple to deploy a managed Kubernetes cluster in Azure.
+Kubernetes is an open-source system that automates deployment, scaling, and management of containerized applications. We recommend [Azure Kubernetes Service (AKS)](/azure/aks/) to deploy a managed Kubernetes cluster in Azure.
 
-Organizations are at various points in their understanding, rationalizing, and adoption of Kubernetes on Azure. Your organization's journey will likely follow a similar path to many other technologies you've adopted; learning, aligning your organization around roles &amp; responsibilities, and deploying production-ready workloads. From there, you'll iterate; growing your product as your customer and business demands change.
+Organizations adopt Kubernetes on Azure at different rates. Your organization's journey will likely follow a path similar to how you adopt other technologies. You learn the fundamentals, align your organization around roles and responsibilities, and deploy production-ready workloads. From there, you iterate and grow your solution as customer and business demands change.
 
-:::image type="content" alt-text="Visualizes your journey through learn, align, baseline, workload, and then into a loop of operate, best practices, iterate." source="images/aks-journey.svg" lightbox="images/aks-journey.svg":::
+:::image type="complex" source="images/aks-start-here.png" alt-text="Diagram that shows the AKS adoption journey." lightbox="images/aks-start-here.png":::
+    Diagram that shows the AKS adoption journey. On the left, a continuous cycle connects three elements: AKS product roadmap, AKS best practices, and organizational readiness. On the right, a workflow begins with an introductory workshop. For most typical workloads, the path leads to AKS Automatic for production deployment. For specialized architectures, the path branches to the AKS baseline cluster as a reference implementation. All paths converge at day 2 operations and continuous improvement.
+:::image-end:::
 
-## Introduction to Azure Kubernetes Service (AKS)
+## Introduction to AKS
 
-If you're new to Kubernetes or AKS, the best place to learn about the service is Microsoft Learn. This free online platform provides interactive training for Microsoft products and more. The **Introduction to Kubernetes on Azure** learning path will provide you with foundational knowledge that will take you through core concepts of containers, AKS cluster management, and workload deployment.
+If you're new to Kubernetes or AKS, start with Microsoft Learn. This free online platform provides interactive training for Microsoft products. The **Introduction to Kubernetes on Azure** learning path covers core concepts of containers, AKS cluster management, and workload deployment.
 
 > [!div class="nextstepaction"]
 > [Introduction to Kubernetes on Azure](/training/paths/intro-to-kubernetes-on-azure/)
 
 ## Path to production
 
-You understand the benefits and trade-offs of Kubernetes, and have decided that AKS is the best Azure compute platform for your workload. Your organizational controls have been put into place; you're ready to learn how to deploy production-ready clusters for your workload.
+After you understand the benefits and trade-offs of Kubernetes, evaluate whether AKS is the right Azure compute platform for your workload and establish organizational policies for this technology.
 
-**Microsoft's AKS Baseline Cluster** is the starting point to help you build production-ready AKS clusters.
+For most production workloads, start with AKS Automatic. [AKS Automatic](/azure/aks/intro-aks-automatic) is preconfigured settings that follow Azure Well-Architected Framework recommendations. It includes built-in configuration for node management, scaling, security policies, and upgrades. This configuration reduces the time spent on platform engineering.
 
-> [!div class="nextstepaction"]
-> [Microsoft's AKS Baseline Cluster](/azure/architecture/reference-architectures/containers/aks/baseline-aks)
+When your workload requires explicit control over networking, node pools, upgrade cadence, or authorization, use the **AKS baseline cluster** as a reference architecture for full customization with AKS Standard.
 
-We recommend you start from the baseline implementation and modify it to align to your workload's specific needs.
+### Choose your AKS path
 
-## Suite of baseline implementations
+The following table helps you select between AKS Automatic and AKS Standard based on your workload requirements:
 
-We've provided a set of more baseline implementations to illustrate how you can adopt and configure components of AKS Baseline Cluster for various scenarios.
+| Your workload needs | Recommended path | Why |
+| ------------------- | ---------------- | --- |
+| Early Kubernetes maturity, focused on fast delivery | AKS Automatic | Reduces platform management complexity; teams focus on applications, not infrastructure tuning. |
+| Typical app hosting with standard security, scaling, and networking | AKS Automatic | Production-ready defaults preconfigured. Automatic node management, HPA/KEDA/VPA enabled, automatic upgrades, built-in SLAs, managed security policies, and efficient bin-packing. Lower platform engineering overhead. |
+| Explicit control over node pools, networking topology, or upgrade cadence | AKS Standard following [baseline architecture](#aks-standard-baseline-architecture-and-specialized-scenarios) | Full customization via the AKS baseline cluster reference architecture. Supports advanced network configurations, custom CNI, and fine-grained component control. |
+| Regulated environments requiring strict compliance controls and audit trails | AKS Standard following [regulated cluster architecture](#high-security-compliance) | PCI DSS architecture demonstrates compliance patterns appliable to many regulated. It includes explicit control over every component, enables regulatory validation and compliance documentation. |
+| Established platform engineering processes and architectural standards | AKS Standard | Supports advanced operational patterns and organizational standardization. |
 
-### Microservices
+## AKS Automatic: Production-ready by default
 
-When running microservices in the baseline cluster, you'll need to configure network policies, pod autoscaling, and set up distributed tracing for observability.
-
-> [!div class="nextstepaction"]
-> [Microservices architecture using the baseline implementation](./aks-microservices/aks-microservices-advanced.yml)
-
-### High security compliance
-
-If you need a regulated environment, make the baseline implementation highly secure and restrict interactions to and from of the cluster. This use case is demonstrated in a cluster that's designed to run a PCI-DSS 3.2.1 workload.
+AKS Automatic preconfigures and automates many operational tasks, reducing the number of decisions and manual configurations required to run production workloads.
 
 > [!div class="nextstepaction"]
-> [Regulated baseline cluster for PCI-DSS 3.2.1](./aks-pci/aks-pci-intro.yml)
+> [What is Azure Kubernetes Service Automatic?](/azure/aks/intro-aks-automatic)
 
-### Business continuity and disaster recovery
+### What comes preconfigured with AKS Automatic
 
-A resilient solution needs multiple instances of the baseline cluster across regions in an active/active and highly available configuration.
+- **Managed system node pools**: AKS provisions and operates the system components on your behalf. You don't manage control plane virtual machines.
+- **Automatic scaling**: Horizontal Pod Autoscaler (HPA), Kubernetes Event-Driven Autoscaler (KEDA), and Vertical Pod Autoscaler (VPA) are enabled automatically to match workload demand.
+- **Automatic upgrades**: Cluster and node OS image upgrades are automated on a safe cadence.
+- **Built-in observability**: Azure Monitor managed service for Prometheus (metrics) and Container insights (logs) are enabled by default.
+- **Built-in security controls**: Deployment safeguards, workload identity, OIDC issuer, and API server virtual network integration are preconfigured to enforce Kubernetes best practices.
+- **Efficient resource utilization**: Pods are bin-packed efficiently across nodes to maximize utilization and minimize idle capacity.
+- **Included SLAs**: Pod readiness SLA (99.9% within 5 minutes) and uptime SLA (99.95%) are included.
+
+For a complete feature comparison, see [AKS Automatic vs. AKS Standard](/azure/aks/intro-aks-automatic#aks-automatic-and-standard-feature-comparison).
+
+## AKS Standard: Baseline architecture and specialized scenarios
+
+When you need customization beyond AKS Automatic's preconfigured experience, use the AKS baseline cluster as a reference architecture. The baseline demonstrates production-ready design patterns, security controls, and operational best practices for AKS Standard.
+
+Start your design from the baseline implementation and modify it to align with your workload's specific needs.
+
+> [!div class="nextstepaction"]
+> [AKS baseline cluster](./aks/baseline-aks.yml)
+
+### Specialized architectures for specific scenarios
+
+The following baseline implementations describe how to set up components of the AKS baseline cluster for specific use cases beyond typical app hosting.
+
+#### Microservices
+
+When you run microservices in the baseline cluster, you must set up network policies and pod autoscaling and implement distributed tracing for observability.
+
+> [!div class="nextstepaction"]
+> [Microservices architecture that uses the baseline implementation](./aks-microservices/aks-microservices-advanced.yml)
+
+#### High-security compliance
+
+For regulated environments, enhance the baseline implementation by using stronger security controls and restricted cluster interactions. The following example demonstrates a cluster that runs a financially regulated workload.
+
+> [!div class="nextstepaction"]
+> [Baseline cluster for a regulated use case](/azure/aks/pci-intro)
+
+#### Business continuity and disaster recovery
+
+For resilient solutions, deploy multiple baseline cluster instances across regions in an active/active, highly available configuration.
 
 > [!div class="nextstepaction"]
 > [Baseline for multiregion clusters](./aks-multi-region/aks-multi-cluster.yml)
 
 ## Best practices
 
-As organizations such as yours have adopted Azure, the [Cloud Adoption Framework](/azure/cloud-adoption-framework/get-started/) provides them prescriptive guidance as they move between the phases of the cloud adoption lifecycle. The Cloud Adoption Framework includes tools, programs, and content to simplify adoption of Kubernetes and related cloud-native practices at scale.
+As part of ongoing operations, periodically check your cluster to ensure that it aligns with recommended best practices.
 
-> [!div class="nextstepaction"]
-> [Kubernetes in the Cloud Adoption Framework](/azure/cloud-adoption-framework/innovate/kubernetes/)
+**For AKS Automatic clusters**: Many best practices are implemented by default. Review the [AKS Automatic documentation](/azure/aks/intro-aks-automatic) to understand which patterns are preconfigured and where additional configuration might be needed for your workload.
 
-As part of ongoing operations, you might want to spot check your cluster against current recommended best practices. Start by aligning your cluster with Microsoft's [AKS Baseline Cluster](/azure/architecture/reference-architectures/containers/aks/baseline-aks).
+**For AKS Standard clusters**: Start by aligning your cluster with the [AKS baseline cluster](../../reference-architectures/containers/aks/baseline-aks.yml) and then apply recommendations from the best practices documentation.
 
-See [Best Practices for Cluster Operations](/azure/aks/best-practices) and [Best Practices for AKS Workloads](/azure/aks/best-practices#developer-best-practices).
+For more information, see:
 
-> You may also consider evaluating a community-driven utility like [The AKS Checklist](https://www.the-aks-checklist.com) as a way of organizing and tracking your alignment to these best practices.
+- [Best practices for cluster operations](/azure/aks/best-practices)
+- [Best practices for AKS workloads](/azure/aks/best-practices#developer-best-practices)
+
+You might also consider evaluating a community-driven utility like [the AKS Checklist](https://www.the-aks-checklist.com) as a way of organizing and tracking your alignment to these best practices.
 
 ## Operations guide
 
-Getting your workload deployed on AKS is a great milestone and this is when [day-2 operations](https://dzone.com/articles/defining-day-2-operations) are going to be top-of-mind. **Microsoft's AKS Day 2 Operations Guide** was built for your ease of reference. This will help ensure you are ready to meet the demands of your customers and ensure you are prepared for break-fix situations via optimized triage processes.
+After you deploy your workload on AKS, [day-2 operations](https://dzone.com/articles/defining-day-2-operations) become a priority. The **AKS day-2 operations guide** helps you meet customer demands and handle incident response through optimized triage processes.
 
 > [!div class="nextstepaction"]
-> [Microsoft's AKS Day 2 Operations Guide](../../operator-guides/aks/day-2-operations-guide.md)
+> [AKS day-2 operations guide](../../operator-guides/aks/day-2-operations-guide.md)
+
+## Workload and cluster monitoring
+
+Enable monitoring on your AKS clusters to collect metrics and logs. Then analyze, visualize, and respond to that data to maintain optimal health and performance.
+
+**AKS Automatic clusters** come with Azure Monitor managed service for Prometheus for metrics and Container insights for logs enabled by default. You can enable Azure Managed Grafana for advanced visualization if needed.
+
+**AKS Standard clusters** require you to configure monitoring separately using Azure Monitor with managed service for Prometheus, Container Insights, and Azure Managed Grafana to provide end-to-end visibility across cluster and application layers.
+
+> [!div class="nextstepaction"]
+> [Monitor AKS with Azure Monitor](/azure/aks/monitor-aks)
 
 ## Stay current with AKS
 
-Kubernetes and AKS are both moving fast. The platform is evolving and just knowing what's on the roadmap might help you make architectural decisions and understand planned deprecations; consider bookmarking it.
+Kubernetes and AKS evolve rapidly. Review the roadmap to make informed architectural decisions and anticipate planned deprecations.
 
 > [!div class="nextstepaction"]
-> [AKS product roadmap](https://aka.ms/aks/roadmap)
+> [AKS product roadmap](https://github.com/orgs/Azure/projects/685)
 
----
+## Other resources
 
-## Additional resources
-
-The typical AKS solution journey shown ranges from learning about AKS to growing your existing clusters to meet new product and customer demands. However, you might also just be looking for additional reference and supporting material to help along the way for your specific situation.
+The typical AKS journey ranges from learning about AKS to growing your existing clusters to meet new product and customer demands. The following resources provide reference material for specific situations along the way.
 
 ### Example solutions
 
-If you're seeking additional references that use AKS as their foundation, here are a few to consider.
+The following example solutions use AKS as their foundation:
 
-* [Microservices architecture on AKS](../../reference-architectures/containers/aks-microservices/aks-microservices.yml)
-* [Building a telehealth system](../../example-scenario/apps/telehealth-system.yml)
-* [CI/CD pipeline for container-based workloads](../../guide/aks/aks-cicd-github-actions-and-gitops.yml)
+- [Microservices architecture on AKS](../../reference-architectures/containers/aks-microservices/aks-microservices.yml)
+- [Blue-green deployment of AKS clusters](../../guide/aks/blue-green-deployment-for-aks.yml)
 
 ### Azure Arc-enabled Kubernetes
 
-Azure Kubernetes Service offers you a managed Kubernetes experience on Azure, however there are workloads or situations that might be best suited for placing your own Kubernetes clusters under [Azure Arc-enabled Kubernetes](/azure/azure-arc/kubernetes) management. This includes your clusters such as RedHat OpenShift, RedHat RKE, and Canonical Charmed Kubernetes. Azure Arc management can also be used with [Cluster API provider Azure](https://github.com/kubernetes-sigs/cluster-api-provider-azure) clusters to benefit from the Azure Resource Manager representation of the cluster and availability of cluster extensions like Azure Monitor container insights and Azure Policy. Azure Arc-enabled Kubernetes can also be used with [AKS on Azure Stack HCI clusters](/azure-stack/aks-hci/connect-to-arc) and with Kubernetes clusters running on other cloud providers.
+AKS provides a managed Kubernetes experience on Azure. But you might prefer to manage some workloads on your own Kubernetes clusters by using [Azure Arc-enabled Kubernetes](/azure/azure-arc/kubernetes/). Supported clusters include Red Hat OpenShift, SUSE Rancher Kubernetes Engine (RKE), and Canonical Charmed Kubernetes.
+
+You can also use Azure Arc management with [Kubernetes Cluster API Provider Azure](https://capz.sigs.k8s.io/) clusters to benefit from Azure Resource Manager representation and cluster extensions like Azure Monitor container insights and Azure Policy. Azure Arc-enabled Kubernetes also supports [AKS on Azure Local](/azure/aks/aksarc/aks-overview) and Kubernetes clusters that run on other cloud providers.
 
 > [!div class="nextstepaction"]
-> [Azure Arc-enabled Kubernetes](/Azure/azure-arc/kubernetes/overview)
+> [Azure Arc-enabled Kubernetes](/azure/azure-arc/kubernetes/overview)
 
 ### Managed service provider
 
-If you're a managed service provider, you already use Azure Lighthouse to manage resources for multiple customers. Azure Kubernetes Service supports Azure Lighthouse so that you can manage hosted Kubernetes environments and deploy containerized applications within your customers' tenants.
+Managed service providers use Azure Lighthouse to manage resources for multiple customers. AKS supports Azure Lighthouse so that you can manage hosted Kubernetes environments and deploy containerized applications within your customers' tenants.
 
 > [!div class="nextstepaction"]
-> [AKS with Azure Lighthouse](/azure/lighthouse/overview)
+> [AKS with Azure Lighthouse](/azure/lighthouse/how-to/manage-hybrid-infrastructure-arc#manage-hybrid-kubernetes-clusters-at-scale-with-azure-arc-enabled-kubernetes)
 
 ### AWS or Google Cloud professionals
 
-These articles provide service mapping and comparison between Azure and other cloud services. This reference can help you ramp up quickly on Azure.
+The following articles compare Azure services with other cloud platforms to help you get started quickly on Azure:
 
-* [Containers and container orchestrators for AWS Professionals](../../aws-professional/compute.md#containers-and-container-orchestrators)
-* [Containers and container orchestrators for Google Cloud Professionals](../../gcp-professional/services.md#containers-and-container-orchestrators)
+- [Containers and container orchestrators for Amazon Web Services (AWS) professionals](../../aws-professional/compute.md#containers-and-container-orchestrators)
+- [AKS for Amazon Elastic Kubernetes Service (EKS) professionals](../../aws-professional/eks-to-aks/index.md)
+- [Migrate a web app from Amazon EKS to AKS](/azure/aks/eks-web-overview)
+- [Migrate an event-driven workload from Amazon EKS to AKS](/azure/aks/eks-edw-overview)
+- [Containers and container orchestrators for Google Cloud professionals](../../gcp-professional/services.md#containers-and-container-orchestrators)

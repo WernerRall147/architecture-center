@@ -57,14 +57,27 @@ Use this pattern when:
 - You want to simplify client applications by using a single endpoint.
 - You need to route requests from externally addressable endpoints to internal virtual endpoints, such as exposing ports on a VM to cluster virtual IP addresses.
 - A client needs to consume services running in multiple regions for latency or availability benefits.
+- You want to route traffic away from regions with high carbon emissions when lower-emission alternatives exist in the backend pool.
 - A client needs to consume a variable number of service instances.
 - You want to implement a deployment strategy where clients access multiple versions of the service at the same time.
 
-This pattern may not be suitable when you have a simple application that uses only one or two services.
+This pattern might not be suitable when you have a simple application that uses only one or two services.
+
+## Workload design
+
+An architect should evaluate how the Gateway Routing pattern can be used in their workload's design to address the goals and principles covered in the [Azure Well-Architected Framework pillars](/azure/well-architected/pillars). For example:
+
+| Pillar | How this pattern supports pillar goals |
+| :----- | :------------------------------------- |
+| [Reliability](/azure/well-architected/reliability/checklist) design decisions help your workload become **resilient** to malfunction and to ensure that it **recovers** to a fully functioning state after a failure occurs. | Gateway routing enables you to route traffic to only healthy nodes in your system.<br/><br/> - [RE:05 Redundancy](/azure/well-architected/reliability/redundancy)<br/> - [RE:10 Health monitoring](/azure/well-architected/reliability/monitoring-alerting-strategy) |
+| [Operational Excellence](/azure/well-architected/operational-excellence/checklist) helps deliver **workload quality** through **standardized processes** and team cohesion. | Gateway routing enables you to decouple requests from backends, which in turn enables your backends to support advanced deployment models, platform transitions, and a single point of management for domain name resolution and encryption in transit.<br/><br/> - [OE:04 Tools and processes](/azure/well-architected/operational-excellence/tools-processes)<br/> - [OE:11 Safe deployment practices](/azure/well-architected/operational-excellence/safe-deployments) |
+| [Performance Efficiency](/azure/well-architected/performance-efficiency/checklist) helps your workload **efficiently meet demands** through optimizations in scaling, data, code. | Gateway routing enables you to distribute traffic across nodes in your system to balance load.<br/><br/> - [PE:05 Scaling and partitioning](/azure/well-architected/performance-efficiency/scale-partition) |
+
+As with any design decision, consider any tradeoffs against the goals of the other pillars that might be introduced with this pattern.
 
 ## Example
 
-Using Nginx as the router, the following is a simple example configuration file for a server that routes requests for applications residing on different virtual directories to different machines at the back end.
+Using Nginx as the router, the following example shows a configuration file for a server that routes requests for applications residing on different virtual directories to different machines at the back end.
 
 ```console
 server {
@@ -92,6 +105,6 @@ The following Azure services can be used to implement the gateway routing patter
 
 ## Related resources
 
-- [Backends for Frontends pattern](./backends-for-frontends.yml)
-- [Gateway Aggregation pattern](./gateway-aggregation.yml)
+- [Backends for Frontends pattern](./backends-for-frontends.md)
+- [Gateway Aggregation pattern](./gateway-aggregation.md)
 - [Gateway Offloading pattern](./gateway-offloading.yml)

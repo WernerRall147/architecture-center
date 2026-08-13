@@ -1,156 +1,167 @@
-This example workload shows several ways that small businesses (SMBs) can modernize legacy data stores and explore big data tools and capabilities, without overextending current budgets and skillsets. These end-to-end Azure data warehousing solutions integrate easily with tools like Azure Machine Learning, Microsoft Power Platform, Microsoft Dynamics, and other Microsoft technologies.
+This article describes ways that small or medium-sized businesses can migrate and modernize legacy data stores within their current budgets and skill set. It shows how to progressively explore big data tools and capabilities. These data warehousing solutions integrate with Azure Machine Learning, Foundry Tools, Microsoft Power Platform, Dynamics 365, and other Microsoft technologies. These solutions provide an initial entry point to Microsoft Fabric, which is a managed software as a service (SaaS) data platform that can expand as your needs grow.
+
+This pattern supports small or medium-sized businesses that have the following characteristics:
+
+- Use on-premises SQL Server for data warehousing solutions under 1 terabyte (TB)
+
+- Employ traditional SQL Server tools like SQL Server Integration Services (SSIS), SQL Server Analysis Services (SSAS), SQL Server Reporting Services (SSRS), common SQL stored procedures, and SQL Server Agent jobs
+
+- Use external extract, transform, and load (ETL) and extract, load, and transform (ELT) tools
+
+- Rely on snapshot replication for data synchronization
+
+- Run batch-based operations and don't require real-time reporting
+
+## Simplified architecture
+
+:::image type="complex" source="media/small-medium-data-warehouse/simplified-architecture.svg" alt-text="Diagram that illustrates a simplified small or medium-sized business architecture." border="false":::
+Diagram that shows a data flow for small or medium-sized business data warehousing modernization. On the left, a legacy data warehousing solution connects via a data pipeline arrow to a dotted box labeled Store and process. This box contains Azure SQL Database and Azure SQL Managed Instance and connects to a second dotted box labeled Process and present. This box contains Fabric and connects to Power BI.
+:::image-end:::
+
+*Download a [Visio file](https://arch-center.azureedge.net/simplified-architecture.vsdx) of this architecture.*
+
+A conceptual modernization opportunity involves transitioning a legacy data warehousing solution to a combination of Azure SQL Database, Azure SQL Managed Instance, and Fabric. This strategy ensures broad compatibility with traditional SQL Server and SQL client tools like SQL Server Management Studio (SSMS). It also provides rehosting options for existing processes and requires minimal upskilling for the support team. This solution provides an initial step toward comprehensive modernization. As your data warehouse grows and your team gains expertise, you can progress to full SaaS warehousing on Fabric or adopt a lakehouse approach.
+
+Legacy data warehouses for small or medium-sized businesses can contain several types of data:
+
+- Unstructured data, like documents and graphics
+
+- Semistructured data, like logs, comma-separated values (CSV), JSON, and XML files
+
+- Structured relational data, including databases that use stored procedures for ETL and ELT activities
 
 ## Architecture
 
-:::image type="content" border="false" source="media/small-medium-data-warehouse/small-medium-data-warehouse.svg" alt-text="Diagram that shows how SMBs can modernize legacy data stores." lightbox="media/small-medium-data-warehouse/small-medium-data-warehouse.svg":::
+:::image type="complex" source="media/small-medium-data-warehouse/small-medium-data-warehouse.svg" alt-text="Diagram that illustrates an expanded architecture designed to meet future needs." lightbox="media/small-medium-data-warehouse/small-medium-data-warehouse.svg" border="false":::
+Diagram that shows a data flow architecture from left to right with multiple data sources, processing stages, and consumption endpoints. The left side shows three data source categories: stream sources, Dynamics 365, and unstructured data, semistructured data, and relational databases. Four dotted sections go from left to right. The first section is labeled load and ingest and contains Azure Event Hubs and an Azure Data Factory pipeline. The second section is labeled store and contains Azure Data Lake Storage and SQL Database. The third section is labeled process and manipulate and contains Fabric Real-Time Intelligence and OneLake. The fourth section is labeled collaborate and consume and contains the SQL analytics endpoint, Apache Spark pool, and pipelines. The third and fourth sections reside in a Fabric environment labeled Fabric capacity, Premium capacity, or Premium Per User. In step 3, streaming sources point to Event Hubs. Unstructured data, semistructured data, and relational databases point to the Data Factory pipeline. An arrow points from Event Hubs to Real-Time Intelligence. Arrows from Event Hubs, Dynamics 365 which is labeled step 2, and the Data Factory pipeline point to Data Lake Storage. In step 1, an arrow from the Data Factory pipeline points to SQL Database. In step 4, Data Lake Storage links to OneLake. In step 5, an orange dotted box labeled serverless analysis contains Data Lake Storage, OneLake, and the SQL analytics endpoint. On the far right, a consume and serve section lists seven endpoints: Power Apps, Dynamics 365, Dynamics CRM, Power BI, Functions apps, Azure Logic Apps, and Web apps. Arrows point from each component in the collaborate and consume section to these endpoints.
+:::image-end:::
 
-*Download a [Visio file](https://arch-center.azureedge.net/modern-data-warehouse-small-business.vsdx) of this architecture.*
+*Download a [Visio file](https://arch-center.azureedge.net/small-medium-data-warehouse.vsdx) of this architecture.*
 
-Legacy SMB data warehouses might contain several types of data:
+### Data flow
 
-- Unstructured data, like documents and graphics
-- Semi-structured data, such as logs, CSVs, JSON, and XML files
-- Structured relational data, including databases that use stored procedures for extract-transform-load/extract-load-transform (ETL/ELT) activities
+The following data flow corresponds to the previous diagram:
 
-### Dataflow
+1. Fabric data pipelines or Azure Data Factory pipelines ingest transactional data into the data warehousing solution.
 
-The following dataflow demonstrates the ingestion of your chosen data type:
+   - The pipelines orchestrate the flow of migrated or partially refactored legacy databases and SSIS packages into SQL Database or SQL Managed Instance. This rehosting approach provides a transition from an on-premises SQL solution to a future Fabric SaaS environment. You can modernize databases incrementally after the initial migration.
 
-1. Azure Synapse Analytics pipelines ingest the legacy data warehouses into Azure.
+   - The pipelines can move unstructured, semistructured, and structured data into Azure Data Lake Storage for centralized storage and cross-source analysis. Use this approach when combining data from multiple sources provides more business value than migrating the data to a new platform.
 
-   - The pipelines orchestrate the flow of migrated or partially refactored legacy databases and SSIS packages into Azure SQL Database. This lift-and-shift approach is fastest to implement, and offers a smooth transition from an on-premises SQL solution to an eventual Azure platform-as-a-service (PaaS). You can modernize databases incrementally after the lift and shift.
+1. Use Dynamics 365 data to build centralized business intelligence (BI) dashboards by using Fabric serverless analytics tools on enriched datasets. You can ingest Dynamics 365 data into Data Lake Storage or link your Dataverse environment directly to Fabric by using a Dynamics 365 shortcut in OneLake. You can write analytics results back to Dynamics 365 or continue analysis within Fabric.
 
-   - The pipelines can also pass unstructured, semi-structured, and structured data into Azure Data Lake Storage for centralized storage and analysis with other sources. Use this approach when fusing data provides more business benefit than simply replatforming the data.
+1. Azure Event Hubs or other streaming solutions stream real-time data into the system. Fabric Real-Time Intelligence provides immediate analysis to support real-time dashboards.
 
-1. Microsoft Dynamics data sources can be used to build centralized BI dashboards on augmented datasets using Synapse Serverless analysis tools. You can bring the fused, processed data back into Dynamics and Power BI for further analysis.
+1. Data Lake Storage shortcuts bring the data into Fabric OneLake for analysis, storage, and reporting. This approach analyzes data in place without moving it and makes it available to downstream consumers.
 
-1. Real-time data from streaming sources can also enter the system via Azure Event Hubs. For customers with real-time dashboard requirements, Azure Stream Analytics can analyze this data immediately.
+1. Fabric provides on-demand serverless analysis tools, like the SQL analytics endpoint and Apache Spark, without requiring provisioned resources. These tools support the following activities:
 
-1. The data can also enter the centralized Data Lake for further analysis, storage, and reporting.
+   - ETL and ELT activities on OneLake data
 
-1. Serverless analysis tools are available in the Azure Synapse Analytics workspace. These tools use serverless SQL pool or Apache Spark compute capabilities to process the data in Data Lake Storage Gen2. Serverless pools are available on demand, and don't require any provisioned resources.
+   - Serving gold layer of medallion architecture to Power BI reports via the DirectLake feature
 
-   Serverless pools are ideal for:
-   - Ad hoc data science explorations in T-SQL format.
-   - Early prototyping for data warehouse entities.
-   - Defining views that consumers can use, for example in Power BI, for scenarios that can tolerate performance lag.
+   - Improvised data science explorations in T-SQL or Python
 
-Azure Synapse is tightly integrated with potential consumers of your fused datasets, like Azure Machine Learning. Other consumers can include Power Apps,  Azure Logic Apps, Azure Functions apps, and Azure App Service web apps.
+   - Early prototyping for data warehouse entities
+
+Fabric integrates with consumers of your multisource datasets, including Power BI front-end reports, Machine Learning, Power Apps, Azure Logic Apps, Azure Functions, and Azure App Service web apps.
 
 ### Components
 
-- [Azure Synapse Analytics](https://azure.microsoft.com/services/synapse-analytics) is an analytics service that combines data integration, enterprise data warehousing, and big data analytics. In this solution:
+- [Fabric](/fabric/fundamentals/microsoft-fabric-overview) is an analytics service that combines data engineering, data warehousing, data science, and real-time data and BI capabilities. In this architecture, [Fabric data engineering capabilities](/fabric/data-engineering/data-engineering-overview) provide a collaborative platform for data engineers, data scientists, data analysts, and BI professionals. Fabric uses serverless compute engines to generate insights that support business decision-making. 
 
-  - An [Azure Synapse Workspace](/azure/synapse-analytics/quickstart-create-workspace) promotes collaboration between data engineers, data scientists, data analysts, and business intelligence (BI) professionals.
-  - [Azure Synapse pipelines](/azure/synapse-analytics/get-started-pipelines) orchestrate and ingest data into SQL Database and Data Lake Storage Gen2.
-  - [Azure Synapse serverless SQL pools](/azure/synapse-analytics/get-started-analyze-sql-on-demand) analyze unstructured and semi-structured data in Data Lake Storage Gen2 on demand.
-  - [Azure Synapse serverless Apache Spark pools](/azure/synapse-analytics/get-started-analyze-spark) do code-first explorations in Data Lake Storage Gen2 with Spark languages like Spark SQL, pySpark, and Scala.
+- [SQL Database](/azure/well-architected/service-guides/azure-sql-database) and [SQL Managed Instance](/azure/well-architected/service-guides/azure-sql-managed-instance) are cloud-based relational database services. In this architecture, these services host the enterprise data warehouse and perform ETL and ELT activities by using stored procedures or external packages (SSIS). SQL Database and SQL Managed Instance are platform as a service (PaaS) environments that you can use to meet high availability and disaster recovery requirements. Choose a SKU that meets your requirements. For more information, see [High availability for SQL Database](/azure/azure-sql/database/high-availability-sla-local-zone-redundancy) and [High availability for SQL Managed Instance](/azure/azure-sql/managed-instance/business-continuity-high-availability-disaster-recover-hadr-overview).
 
-- [Azure SQL Database](https://azure.microsoft.com/products/azure-sql/database) is an intelligent, scalable, relational database service built for the cloud. In this solution, SQL Database holds the enterprise data warehouse and performs ETL/ELT activities that use stored procedures.
+- [Event Hubs](/azure/well-architected/service-guides/azure-event-hubs) is a real-time data streaming platform and event ingestion service. In this architecture, Event Hubs integrates with Azure data services to ingest streaming data from various sources into Data Lake Storage for analysis and reporting. Event Hubs can also stream data directly to Real-Time Intelligence.
 
-- [Azure Event Hubs](https://azure.microsoft.com/services/event-hubs) is a real-time data streaming platform and event ingestion service. Event Hubs can ingest data from anywhere, and seamlessly integrates with Azure data services.
-
-- [Azure Stream Analytics](https://azure.microsoft.com/services/stream-analytics) is a real-time, serverless analytics service for streaming data. Stream Analytics offers rapid, elastic scalability, enterprise-grade reliability and recovery, and built-in machine learning capabilities.
-
-- [Azure Machine Learning](https://azure.microsoft.com/services/machine-learning) is a toolset for data science model development and lifecycle management. Machine Learning is one example of the Azure and Microsoft services that can consume fused, processed data from Data Lake Storage Gen2.
+- [Data Lake Storage](/azure/storage/blobs/data-lake-storage-introduction) is a centralized cloud-based repository that stores structured and unstructured data. In this architecture, Data Lake Storage can store archived streaming data and copies of Dynamics 365 data.
 
 ### Alternatives
 
-- [Azure IoT Hub](https://azure.microsoft.com/services/iot-hub) could replace or complement Event Hubs. The solution you choose depends on the source of your streaming data, and whether you need cloning and bidirectional communication with the reporting devices.
+- You can use [Azure IoT Hub](/azure/iot-hub/iot-concepts-and-iot-hub) to replace or complement Event Hubs. Choose your solution based on the source of your streaming data and whether you need cloning and bidirectional communication with the reporting devices.
 
-- You can use [Azure Data Factory](https://azure.microsoft.com/services/data-factory) for data integration instead of Azure Synapse pipelines. The choice depends on several factors:
+- You can use [Fabric data pipelines](/fabric/data-factory/activity-overview) instead of Data Factory pipelines for data integration. Your decision depends on several factors. For more information, see [Differences between Azure Data Factory and Fabric Data Factory](/fabric/data-factory/compare-fabric-data-factory-and-azure-data-factory).
 
-  - Azure Synapse pipelines keep the solution design simpler, and allow collaboration inside a single Azure Synapse workspace.
-  - Azure Synapse pipelines don't support SSIS packages rehosting, which is available in Azure Data Factory.
-  - [Synapse Monitor Hub](/azure/synapse-analytics/get-started-monitor) monitors Azure Synapse pipelines, while [Azure Monitor](https://azure.microsoft.com/services/monitor) can monitor Data Factory.
-
-  For more information and a feature comparison between Azure Synapse pipelines and Data Factory, see [Data integration in Azure Synapse Analytics versus Azure Data Factory](/azure/synapse-analytics/data-integration/concepts-data-factory-differences).
-
-- You can use [Synapse Analytics dedicated SQL pools](/azure/synapse-analytics/sql-data-warehouse/sql-data-warehouse-overview-what-is) for storing enterprise data, instead of using SQL Database. Review the use cases and considerations in this article and related resources to make a decision.
+- You can use [Fabric Data Warehouse](/fabric/data-warehouse/data-warehousing) instead of SQL Database or SQL Managed Instance to store enterprise data. This article prioritizes time to market (TTM) for customers who want to modernize their data warehouses. For more information, see [Fabric data store options](/fabric/fundamentals/decision-guide-data-store).
 
 ## Scenario details
 
-Small and medium businesses (SMBs) face a choice when modernizing their on-premises data warehouses for the cloud. They can adopt big data tools for future extensibility, or keep traditional, SQL-based solutions for cost efficiency, ease of maintenance, and smooth transition.
+Small or medium-sized businesses that modernize on-premises data warehouses for the cloud can choose between two approaches. You can adopt big data tools for future scalability or use traditional SQL-based solutions for cost efficiency and a predictable transition. A hybrid approach lets you migrate existing data while using modern tools and AI capabilities. You can keep SQL-based data sources running in the cloud and modernize them incrementally.
 
-However, a hybrid approach combines easy migration of the existing data estate with the opportunity to add big data tools and processes for some use cases. SQL-based data sources can keep running in the cloud and continue to modernize as appropriate.
-
-This example workload shows several ways that SMBs can modernize legacy data stores and explore big data tools and capabilities, without overextending current budgets and skillsets. These end-to-end Azure data warehousing solutions integrate easily with Azure and Microsoft services and tools like Azure Machine Learning, Microsoft Power Platform, and Microsoft Dynamics.
+This article describes how small or medium-sized businesses can modernize legacy data stores and adopt big data tools while staying within existing budgets and skill sets. These Azure data warehousing solutions integrate with Azure and Microsoft services, including Foundry Tools, Dynamics 365, and Power Platform.
 
 ### Potential use cases
 
-Several scenarios can benefit from this workload:
+- Migrate a traditional on-premises relational data warehouse that's less than 1 TB and uses SSIS packages to orchestrate stored procedures.
 
-- Migrating a traditional, on-premises relational data warehouse that's smaller than 1 TB and extensively uses SQL Server Integration Services (SSIS) packages to orchestrate stored procedures.
+- Combine Dynamics 365 or [Dataverse](https://www.microsoft.com/power-platform/dataverse) data with batch and real-time data from [Data Lake Storage](https://azure.microsoft.com/solutions/data-lake).
 
-- Meshing existing Dynamics or Power Platform [Dataverse](https://powerplatform.microsoft.com/dataverse) data with batched and real-time [Azure Data Lake](https://azure.microsoft.com/solutions/data-lake) sources.
+- Use innovative techniques to interact with centralized Data Lake Storage data. These techniques include serverless analysis, knowledge mining, data fusion between domains, and self-service data exploration by using Copilot in Fabric.
 
-- Using innovative techniques to interact with centralized Data Lake Storage Gen2 data. Techniques include serverless analysis, knowledge mining, data fusion between domains, and end-user data exploration.
+- Enable e-commerce businesses to adopt cloud data warehousing for operational optimization.
 
-- Setting up eCommerce companies to adopt a data warehouse to optimize their operations.
+We don't recommend this solution for the following scenarios:
 
-This solution isn't recommended for:
+- Greenfield data warehouse deployments. For this scenario, see [Greenfield lakehouse on Fabric](/azure/architecture/example-scenario/data/greenfield-lakehouse-fabric).
 
-- [Greenfield](https://wikipedia.org/wiki/Greenfield_project) deployment of data warehouses that are estimated to be > 1 TB within one year.
-
-- Migrating on-premises data warehouses that are > 1 TB or projected to grow to that size within a year.
+- On-premises data warehouses that are 1 TB or larger, or that reach that size within a year. Most organizations adopt specialized data warehousing solutions for data warehouses this size. For these scenarios, see [Replatforming alternatives](#alternatives).
 
 ## Considerations
 
-These considerations implement the pillars of the Azure Well-Architected Framework, which is a set of guiding tenets that can be used to improve the quality of a workload. For more information, see [Microsoft Azure Well-Architected Framework](/azure/architecture/framework).
+These considerations implement the pillars of the Azure Well-Architected Framework, which is a set of guiding tenets that you can use to improve the quality of a workload. For more information, see [Well-Architected Framework](/azure/well-architected/).
 
-The following considerations apply to this scenario.
+### Reliability
 
-### Availability
+Reliability helps ensure that your application can meet the commitments that you make to your customers. For more information, see [Design review checklist for Reliability](/azure/well-architected/reliability/checklist).
 
-SQL Database is a PaaS service that can meet your high availability (HA) and disaster recovery (DR) requirements. Be sure to pick the SKU that meets your requirements. For guidance, see [High availability for Azure SQL Database](/azure/azure-sql/database/high-availability-sla).
+You and Microsoft share responsibility for the reliability of most Azure services. Microsoft provides capabilities to support resiliency and recovery. You must understand how those capabilities work in each service that you use and select the configurations that meet your business objectives and uptime goals. Review service-specific documentation to select configurations that meet your business continuity and disaster recovery objectives.
 
-### Operations
+- [SQL Managed Instance](/azure/reliability/reliability-sql-managed-instance) 
+- [SQL Database](/azure/reliability/reliability-sql-database)
+- [Azure Blob Storage](/azure/reliability/reliability-storage-blob)
+- [Fabric](/azure/reliability/reliability-fabric)
+- [Data Factory](/azure/reliability/reliability-data-factory)
 
-SQL Database uses [SQL Server Management Studio (SSMS)](/sql/ssms/sql-server-management-studio-ssms) to develop and maintain legacy artifacts like stored procedures.
+### Cost Optimization
 
-### Cost optimization
+Cost Optimization focuses on ways to reduce unnecessary expenses and improve operational efficiencies. For more information, see [Design review checklist for Cost Optimization](/azure/well-architected/cost-optimization/checklist).
 
-Cost optimization is about looking at ways to reduce unnecessary expenses and improve operational efficiencies. For more information, see [Overview of the cost optimization pillar](/azure/architecture/framework/cost/overview).
+- The [Azure pricing calculator](https://azure.microsoft.com/pricing/calculator/) lets you modify values to understand how your specific requirements affect costs. See a [preconfigured estimate in the Azure pricing calculator](https://azure.com/e/c61a8ea6d3954df6ba53ec743192cb2b) for a small or medium-sized business data warehousing scenario.
 
-See a [pricing sample for a SMB data warehousing scenario](https://azure.com/e/c0af42b09987434abec93f0131079984) in the Azure pricing calculator. Adjust the values to see how your requirements affect the costs.
+- [SQL Database](https://azure.microsoft.com/pricing/details/azure-sql-database/single/) pricing depends on the compute tier, service tier, number of vCores, and database transaction units. The pricing sample uses a single database with provisioned compute and eight vCores to run stored procedures in SQL Database. You can reduce costs by using reserved capacity and [Azure Hybrid Benefits](/azure/azure-sql/azure-hybrid-benefit).
 
-- [SQL Database](https://azure.microsoft.com/pricing/details/azure-sql-database/single) bases costs on the selected Compute and Service tiers, and the number of vCores and Database Transaction Units (DTUs). The example shows a single database with provisioned Compute and eight vCores, based on the assumption that you need to run stored procedures in SQL Database.
+- [Data Lake Storage](https://azure.microsoft.com/pricing/details/storage/data-lake/) pricing depends on storage volume and data access frequency. The pricing sample includes 1 TB of data storage and associated transaction costs. The 1 TB represents the data lake size, not the original legacy database size. Data Lake Storage is an extra modernization cost beyond the legacy database.
 
-- [Data Lake Storage Gen2](https://azure.microsoft.com/pricing/details/storage/data-lake/) pricing depends on the amount of data you store and how often you use the data. The sample pricing includes 1 TB of data stored, with further transactional assumptions. The 1 TB refers to the size of the data lake, not the original legacy database size.
+- [Fabric](https://azure.microsoft.com/pricing/details/microsoft-fabric/) pricing depends on the Fabric F capacity model or the Premium Per Person model. Serverless capabilities consume CPU and memory from your purchased dedicated capacity. After modernization, your existing reports continue to work by connecting to the new data warehouse (SQL Database or SQL Managed Instance) with your existing licensing. The pricing sample includes the F2 SKU to represent future BI expansion through self-service data preparation, datamarts, Real-Time Intelligence, and AI-assisted workflows. The F2 SKU with one-year reservation provides a cost-effective entry point. If you currently use Power BI Premium or migrated to F64, you might not need extra F capacity.
 
-- [Azure Synapse pipelines](https://azure.microsoft.com/pricing/details/synapse-analytics/#pricing) base costs on the number of data pipeline activities, integration runtime hours, data flow cluster size, and execution and operation charges. Pipeline costs increase with additional data sources and amounts of data processed. The example assumes one data source batched every hour for 15 minutes on an Azure-hosted integration runtime.
-
-- [Azure Synapse Spark pool](https://azure.microsoft.com/pricing/details/synapse-analytics/#overview) bases pricing on node size, number of instances, and uptime. The example assumes one small compute node with five hours a week to 40 hours a month utilization.
-
-- [Azure Synapse serverless SQL pool](https://azure.microsoft.com/pricing/details/synapse-analytics/#overview) bases pricing on TBs of data processed. The sample assumes 50 TBs processed a month. This figure refers to the size of the data lake, not the original legacy database size.
-
-- [Event Hubs](https://azure.microsoft.com/pricing/details/event-hubs/) bills based on tier, throughput units provisioned, and ingress traffic received. The example assumes one throughput unit in Standard tier over one million events for a month.
-
-- [Stream Analytics](https://azure.microsoft.com/pricing/details/stream-analytics/) bases costs on the number of provisioned streaming units. The sample assumes one streaming unit used over the month.
+- [Event Hubs](https://azure.microsoft.com/pricing/details/event-hubs/) pricing depends on the selected tier, provisioned throughput units (PTUs), and ingress traffic volume. The pricing sample assumes that one throughput unit in the Standard tier handles over one million events per month. Event Hubs represents an extra modernization cost if you add real-time streaming capabilities to your solution.
 
 ## Contributors
 
-*This article is being updated and maintained by Microsoft. It was originally written by the following contributors.*
+*Microsoft maintains this article. The following contributors wrote this article.*
 
 Principal author:
 
-- Galina Polyakova | Senior Cloud Solution Architect
+- [Galina Polyakova](https://www.linkedin.com/in/galinagpolyakova/) | Senior Cloud Solution Architect
+
+Other contributor:
+
+- [Bhaskar Sharma](https://www.linkedin.com/in/bhaskar-sharma-00991555/) | Senior Program Manager
+  
+*To see nonpublic LinkedIn profiles, sign in to LinkedIn.*
 
 ## Next steps
 
-- For training content and labs, see the [Data Engineer Learning Paths](/training/roles/data-engineer).
-- [Tutorial: Get started with Azure Synapse Analytics](/azure/synapse-analytics/get-started)
-- [Create a single database - Azure SQL Database](/azure/azure-sql/database/single-database-create-quickstart)
-- [Create a storage account for Azure Data Lake Storage Gen2](/azure/storage/blobs/create-data-lake-storage-account)
-- [Azure Event Hubs Quickstart - Create an event hub using the Azure portal](/azure/event-hubs/event-hubs-create)
-- [Quickstart - Create a Stream Analytics job by using the Azure portal](/azure/stream-analytics/stream-analytics-quick-create-portal)
-- [Quickstart: Get started with Azure Machine Learning](/azure/machine-learning/quickstart-create-resources)
+- [Data engineer learning paths](/training/career-paths/data-engineer)
+- [Get started with Fabric](/training/fabric/)
+- [Browse all courses, learning paths, and modules for Fabric](/training/browse/?products=fabric&resource_type=module)
+- [Create a single database](/azure/azure-sql/database/single-database-create-quickstart)
+- [Create a deployment of SQL Managed Instance](/azure/azure-sql/managed-instance/instance-create-quickstart?view=azuresql&tabs=azure-portal)
+- [Create a storage account to use with Data Lake Storage](/azure/storage/blobs/create-data-lake-storage-account)
+- [Create an event hub by using the Azure portal](/azure/event-hubs/event-hubs-create)
 
 ## Related resources
 
-- Learn more about:
-  - [Data lakes](../../data-guide/scenarios/data-lake.md)
-  - [Data warehousing and analytics](data-warehouse.yml)
-  - [Analytics end-to-end with Azure Synapse](../dataplate2e/data-platform-end-to-end.yml)
-  - [Big data analytics with enterprise-grade security using Azure Synapse](../../solution-ideas/articles/big-data-analytics-enterprise-grade-security.yml)
-  - [Enterprise business intelligence](/azure/architecture/example-scenario/analytics/enterprise-bi-synapse)
+- [Data lake overview](../../data-guide/scenarios/data-lake.md)
+- [Data warehousing and analytics](data-warehouse.yml)
+- [Use Fabric to design an enterprise BI solution](../analytics/enterprise-bi-microsoft-fabric.yml)

@@ -1,16 +1,15 @@
 ### YamlMime:Architecture
 metadata:
-  title: Automated API deployments using APIOps
-  titleSuffix: Azure Architecture Center
-  description: Use APIOps with an Azure API Management instance to build and deploy APIs. This solution provides self-service tools, auditing, policy enforcement, and early feedback.
-  author: rishabhsaha
-  ms.author: risaha
-  ms.date: 09/08/2022
-  ms.reviewer: ssumner
+  title: Automate API Deployments by Using APIOps
+  description: Use APIOps and Azure API Management to build and deploy APIs. This solution provides self-service tools, auditing, policy enforcement, and early feedback.
+  author: waelkdouh
+  ms.author: waekdo
+  ms.date: 02/24/2026
   ms.topic: example-scenario
-  ms.service: architecture-center
   ms.subservice: example-scenario
-  ms.custom: fcp
+  ms.custom:
+    - arb-web
+  ai-usage: ai-assisted
 azureCategories:
   - devops
   - developer-tools
@@ -19,8 +18,9 @@ products:
   - azure-api-management
   - azure-devops
   - azure-pipelines
-name: Automate API deployments with APIOps
-summary: Use APIOps with an API Management instance to build and deploy APIs. This solution provides self-service tools, auditing, policy enforcement, and early feedback.
-thumbnailUrl: /azure/architecture/browse/thumbs/automated-api-deployments-architecture-diagram-thumb.png
+  - github
+name: Automate API deployments by using APIOps
+summary: Use APIOps and Azure API Management to build and deploy APIs. This solution provides self-service tools, auditing, policy enforcement, and early feedback.
+thumbnailUrl: /azure/architecture/browse/thumbs/automated-api-deployments-apiops-architecture.png
 content: |
-  [!include[](automated-api-deployments-apiops-content.md)]
+  [!INCLUDE[](automated-api-deployments-apiops-content.md)]

@@ -1,101 +1,83 @@
 ---
-title: Azure SQL Database considerations for multitenancy
-titleSuffix: Azure Architecture Center
-description: This article describes the features of Azure SQL Database that are useful when working with multitenanted systems, and links to guidance and examples for how to use Azure SQL in a multitenant solution.
+title: Multitenancy and Azure SQL Database
+description: This article outlines Azure SQL Database features for designing a multitenant system and provides guidance and examples for using Azure SQL in multitenant solutions.
 author: johndowns
-ms.author: jodowns
-ms.date: 10/08/2021
-ms.topic: conceptual
-ms.service: architecture-center
-ms.subservice: azure-guide
-products:
-  - azure
-  - azure-sql-database
-categories:
-  - data
-ms.category:
-  - fcp
-ms.custom:
-  - guide
-  - fcp
+ms.author: pnp
+ms.date: 06/01/2026
+ms.topic: concept-article
+ms.subservice: architecture-guide
+ms.custom: arb-saas
 ---
 
 # Multitenancy and Azure SQL Database
 
-Multitenant solutions on Azure commonly use Azure SQL Database. On this page, we describe some of the features of Azure SQL Database that are useful when working with multitenanted systems, and we link to guidance and examples for how to use Azure SQL in a multitenant solution.
+Multitenant solutions on Azure commonly use Azure SQL Database. This article outlines key SQL Database features that support multitenant system design. It also provides guidance and examples for how to implement Azure SQL in a multitenant solution.
 
 ## Guidance
 
-The Azure SQL Database team has published extensive guidance on implementing multitenant architectures with Azure SQL Database. See [Multi-tenant SaaS patterns with Azure SQL Database](/azure/azure-sql/database/saas-tenancy-app-design-patterns). Also, consider the guidance for [partitioning Azure SQL databases](../../../best-practices/data-partitioning-strategies.yml#partitioning-azure-sql-database).
+The SQL Database team publishes extensive guidance for how to implement multitenant architectures by using SQL Database. For more information, see [Multitenant software as a service (SaaS) database tenancy patterns](/azure/azure-sql/database/saas-tenancy-app-design-patterns) and [Partition SQL Database](../../../best-practices/data-partitioning-strategies.yml#partitioning-azure-sql-database).
 
-## Features of Azure SQL Database that support multitenancy
+## Features of SQL Database that support multitenancy
 
-Azure SQL Database includes a number of features that support multitenancy.
+SQL Database includes many features that support multitenancy.
 
 ### Elastic pools
 
-Elastic pools enable you to share compute resources between a number of databases on the same server. By using elastic pools, you can achieve performance elasticity for each database, while also achieving cost efficiency by sharing your provisioned resources across databases. Elastic pools provide built-in protections against the [Noisy Neighbor problem](../../../antipatterns/noisy-neighbor/noisy-neighbor.yml).
+Elastic pools support compute resource sharing across multiple databases on the same server. By using elastic pools, you can achieve performance elasticity for each database. You can also maximize cost efficiency by sharing provisioned resources across multiple databases. Elastic pools provide built-in protections against the [noisy neighbor problem](../../../antipatterns/noisy-neighbor/noisy-neighbor.yml).
 
-More information:
+Hyperscale elastic pools extend the elastic pool model to the Hyperscale service tier. You can host many tenant databases in a single Hyperscale pool and scale the shared compute resources independently of per-tenant data size. Hyperscale pools also support higher storage limits for each database than other elastic pool tiers. Use Hyperscale pools when individual tenant databases exceed the storage limits of non-Hyperscale pools. You can add read-scale replica pools to offload read workloads across tenants.
 
-* [SQL Database elastic pools](/azure/azure-sql/database/elastic-pool-overview)
-* [Resource management in dense elastic pools](/azure/azure-sql/database/elastic-pool-resource-management)
-* [Disaster recovery strategies for applications using SQL Database elastic pools](/azure/azure-sql/database/disaster-recovery-strategies-for-applications-with-elastic-pool)
+For more information, see the following resources:
+
+- [SQL Database elastic pools](/azure/azure-sql/database/elastic-pool-overview)
+- [Resource management in dense elastic pools](/azure/azure-sql/database/elastic-pool-resource-management)
+- [Disaster recovery (DR) strategies for applications that use SQL Database elastic pools](/azure/azure-sql/database/disaster-recovery-strategies-for-applications-with-elastic-pool)
+- [Hyperscale elastic pools overview](/azure/azure-sql/database/hyperscale-elastic-pool-overview)
+- [Work with Hyperscale elastic pools by using command-line tools](/azure/azure-sql/database/hyperscale-elastic-pool-command-line)
 
 ### Elastic database tools
 
-The [Sharding pattern](../../../patterns/sharding.yml) enables you to scale your workload across multiple databases. Azure SQL Database provides tools to support sharding. These tools include the management of *shard maps* (a database that tracks the tenants assigned to each shard), as well as initiating and tracking queries and management operations on multiple shards by using *elastic jobs*.
+You can use the [Sharding pattern](../../../patterns/sharding.md) to scale your workload across multiple databases. SQL Database provides tools to support sharding. These tools include the management of *shard maps*, which serve as databases that track the tenants assigned to each shard. These tools also include the capability to initiate and track queries and management operations on multiple shards by using *elastic jobs*.
 
-More information:
+For more information, see the following resources:
 
-* [Multi-tenant applications with elastic database tools and row-level security](/azure/azure-sql/database/saas-tenancy-elastic-tools-multi-tenant-row-level-security)
-* [Scaling out with Azure SQL Database](/azure/azure-sql/database/elastic-scale-introduction)
-* [Elastic database jobs](/azure/azure-sql/database/job-automation-overview)
-* The [Elastic Jobs tutorial](/azure/azure-sql/database/elastic-jobs-overview) describes the process of creating, configuring, and managing elastic jobs.
+- [Scale out by using SQL Database](/azure/azure-sql/database/elastic-scale-introduction)
+- [Automate management tasks in Azure SQL](/azure/azure-sql/database/job-automation-overview)
+- [Create, configure, and manage elastic jobs](/azure/azure-sql/database/elastic-jobs-overview)
 
 ### Row-level security
 
-Row-level security is useful for enforcing tenant-level isolation, when you use shared tables.
-
-More information:
-
-* [Video overview](https://azure.microsoft.com/resources/videos/row-level-security-in-azure-sql-database)
-* [Documentation](/sql/relational-databases/security/row-level-security)
-* [Multi-tenant applications with elastic database tools and row-level security](/azure/azure-sql/database/saas-tenancy-elastic-tools-multi-tenant-row-level-security)
+[Row-level security](/sql/relational-databases/security/row-level-security) helps enforce tenant-level isolation in shared tables. For more information, see [Row-level security implementation on Azure SQL](https://www.youtube.com/watch?v=QQobIo-gfmk).
 
 ### Key management
 
-The Always Encrypted feature provides the end-to-end encryption of your databases. If your tenants require they supply their own encryption keys, consider deploying separate databases for each tenant and consider enabling the Always Encrypted feature.
-
-More information:
-
-* [Always Encrypted](/sql/relational-databases/security/encryption/always-encrypted-database-engine)
+The [Always Encrypted](/sql/relational-databases/security/encryption/always-encrypted-database-engine) feature provides end-to-end encryption for your databases. If your tenants must supply their own encryption keys, consider deploying separate databases for each tenant and turning on Always Encrypted in those databases.
 
 ## Contributors
 
-*This article is maintained by Microsoft. It was originally written by the following contributors.*
+*Microsoft maintains this article. The following contributors wrote this article.*
 
-Principal author:
+Principal authors:
 
- * [Paul Burpo](http://linkedin.com/in/paul-burpo) | Principal Customer Engineer, FastTrack for Azure
- * [John Downs](http://linkedin.com/in/john-downs) | Principal Customer Engineer, FastTrack for Azure
+- [Paul Burpo](https://www.linkedin.com/in/paul-burpo) | Principal Customer Engineer, FastTrack for Azure
+- [John Downs](https://www.linkedin.com/in/john-downs/) | Principal Software Engineer, Azure Patterns & Practices
 
 Other contributors:
 
- * [Silvano Coriani](https://www.linkedin.com/in/scoriani) | Principal Program Manager, Azure SQL
- * [Dimitri Furman](https://www.linkedin.com/in/dimitri-furman-200a555) | Principal Program Manager, Azure SQL
- * [Sanjay Mishra](https://www.linkedin.com/in/sanjaymishra0) | Principal Group Program Manager, Azure SQL
- * [Arsen Vladimirskiy](http://linkedin.com/in/arsenv) | Principal Customer Engineer, FastTrack for Azure
+- [Silvano Coriani](https://www.linkedin.com/in/scoriani) | Principal Program Manager, Azure SQL
+- [Dimitri Furman](https://www.linkedin.com/in/dimitri-furman-200a555) | Principal Program Manager, Azure SQL
+- [Sanjay Mishra](https://www.linkedin.com/in/sanjaymishra0) | Principal Group Program Manager, Azure SQL
+- [Arsen Vladimirskiy](https://www.linkedin.com/in/arsenv) | Principal Customer Engineer, FastTrack for Azure
 
-*To see non-public LinkedIn profiles, sign in to LinkedIn.*
+*To see nonpublic LinkedIn profiles, sign in to LinkedIn.*
 
 ## Next steps
 
-Review [storage and data approaches for multitenancy](../approaches/storage-data.yml).
+- [Run one million databases on Azure SQL for a large SaaS provider: Dynamics 365 and Microsoft Power Platform](https://devblogs.microsoft.com/azure-sql/running-1m-databases-on-azure-sql-for-a-large-saas-provider-microsoft-dynamics-365-and-power-platform/)
+- [Design patterns for SaaS applications on SQL Database](https://www.youtube.com/watch?v=jjNmcKBVjrc)
+- [Architecture best practices for SQL Database](/azure/well-architected/service-guides/azure-sql-database)
 
 ## Related resources
 
-* [Data partitioning strategies for Azure SQL Database](../../../best-practices/data-partitioning-strategies.yml#partitioning-azure-sql-database)
-* **Case study:** [Running 1M databases on Azure SQL for a large SaaS provider: Microsoft Dynamics 365 and Power Platform](https://devblogs.microsoft.com/azure-sql/running-1m-databases-on-azure-sql-for-a-large-saas-provider-microsoft-dynamics-365-and-power-platform/)
-* **Sample:** The [Wingtip Tickets SaaS application](/azure/azure-sql/database/saas-tenancy-welcome-wingtip-tickets-app) provides three multi-tenant examples of the the same app; each explores a different database tenancy pattern on Azure SQL Database. The first uses a standalone application, per tenant with its own database. The second uses a multi-tenant app with a database, per tenant. The third sample uses a multi-tenant app with sharded multi-tenant databases.
-* **Video:** [Multitenant design patterns for SaaS applications on Azure SQL Database](https://www.youtube.com/watch?v=jjNmcKBVjrc)
+- [Architectural approaches for storage and data in multitenant solutions](../approaches/storage-data.md)
+- [Data partitioning strategies for SQL Database](../../../best-practices/data-partitioning-strategies.yml#partitioning-azure-sql-database)

@@ -1,18 +1,17 @@
 ### YamlMime:Architecture
 metadata:
-  title: Advanced Azure Kubernetes Service (AKS) microservices architecture
+  title: Advanced Azure Kubernetes Service (AKS) Microservices Architecture
   description: Learn about a scalable, secure AKS microservices architecture that builds on recommended AKS microservices baseline architectures and implementations.
-  author: martinekuan
-  ms.author: architectures
-  ms.date: 07/28/2022
+  author: francisnazareth
+  ms.author: fnazaret
+  ms.date: 10/01/2025
   ms.topic: reference-architecture
-  ms.service: architecture-center
+  ai-usage: ai-assisted
   ms.category:
     - containers
   ms.subservice: reference-architecture
   ms.custom:
-    - microservices
-    - fcp
+    - arb-containers
 name: Advanced Azure Kubernetes Service (AKS) microservices architecture
 azureCategories:
   - containers
@@ -22,6 +21,6 @@ products:
   - azure-container-registry
   - azure-kubernetes-service
   - azure-virtual-network
-thumbnailUrl: /azure/architecture/browse/thumbs/aks-production-deployment.png
+thumbnailUrl: /azure/architecture/browse/thumbs/aks-microservices-advanced-production-deployment.png
 content: |
-   [!include[](aks-microservices-advanced-content.md)]
+   [!INCLUDE[](aks-microservices-advanced-content.md)]

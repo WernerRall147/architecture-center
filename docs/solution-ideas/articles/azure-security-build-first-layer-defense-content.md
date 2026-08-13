@@ -1,171 +1,179 @@
 [!INCLUDE [header_file](../../../includes/sol-idea-header.md)]
 
-You can build an entire IT infrastructure to run your organization by using various Azure services. Azure also offers security services to protect your infrastructure. By using Azure security services, you can improve the security posture of your IT environment. You can mitigate vulnerabilities and avoid breaches by implementing a well-architected solution that follows recommendations from Microsoft. 
+This article is the second in a series of four that explains how to design a layered security architecture by using Microsoft security solutions.
 
-Some security services incur fees while others have no additional charges. Free services include network security groups (NSGs), storage encryption, TLS/SSL, shared access signature tokens, and many others. This article covers such services.
+The first article describes how to [map ransomware threats across a hybrid enterprise environment](map-threats-it-environment.yml) by using the MITRE ATT&CK framework. That article demonstrates how attackers typically gain initial access, escalate privileges, move laterally, and ultimately affect identities, infrastructure, applications, and data.
 
-This article is the third in a series of five. To review the previous two articles in this series, including the introduction and a review of how you can map threats against an IT environment, see the following articles:
-
-- [Use Azure monitoring to integrate security components](../../guide/security/azure-monitor-integrate-security-components.yml)
-- [Map threats to your IT environment](./map-threats-it-environment.yml)
-
-## Potential use cases
-
-This article presents Azure security services according to each Azure service. In this way, you can think of a specific threat against resource—a virtual machine (VM), an operating system, an Azure network, an application—or an attack that might compromise users and passwords. Then use the diagram in this article to help you understand which Azure security services to use to protect resources and user identities from that type of threat.
+This second article builds directly on that foundation and focuses on the first layer of defense: pre-breach security.
 
 ## Architecture
 
-:::image type="content" alt-text="A diagram of on-premises resources, services from Microsoft 365 and Azure, and 16 types of threats as classified by the MITRE ATTACK matrix." source="../media/azure-security-build-first-layer-defense-architecture.png" lightbox="../media/azure-security-build-first-layer-defense-architecture.png":::
+:::image type="complex" source="../media/azure-monitor-integrate-security-components-2.svg" alt-text="Diagram of Microsoft Zero Trust pillars mapped to Azure security controls and ATT&CK techniques." border="false" lightbox="../media/azure-monitor-integrate-security-components-2.svg"::: 
 
-*Download a [Visio file](https://arch-center.azureedge.net/azure-monitor-integrate-security-components.vsdm) of this architecture.*
+Diagram that shows how Zero Trust pillars map to Azure security controls across a hybrid environment. The following labels designating the pillars appear across the top of the diagram: 2. Network, 3. Infrastructure and endpoints, 4. Application and data, 5. Identity. Across the upper rows, the customer environment begins on the left with on-premises assets such as firewall, DNS, VLANs, servers, clients, applications, file servers, databases, and an AD DS domain controller. Below those services are Microsoft 365 Apps and Azure resources such as public IPs, load balancers, a virtual network, servers, AKS, Virtual Desktop, Web Apps, Azure Storage, SQL Database, and Entra ID. On-premises AD DS connects via Entra Connect to Entra ID in Microsoft 365 and Azure. Beneath those resource rows, Azure security services are grouped under the same pillars. Below the services, the controls used to protect each pillar are shown. For network security, the controls are WAF, DDoS protection, TLS/SSL, Private Link, Azure Firewall, NSGs, VPN, and NVA. For infrastructure and endpoints, the controls are Bastion, anti-malware, disk encryption, Key Vault, Application Gateway, a privilege cluster, Conditional Access, MFA, RDP Shortpath, and reverse connect. For application and data, the controls are Azure Front Door with Web Application Firewall, API Management, Application Gateway with Web Application Firewall,  SAS tokens, Private Endpoint, storage firewalls, encryption, SQL audit, and vulnerability assessment. For identity, the controls are MFA, RBAC, Identity Protection, PIM, and Conditional Access. The bottom half is labeled as a MITRE ATT&CK matrix and breaks attacks into network attacks, infrastructure and process attacks, application and storage attacks, and identity compromise. The following example ATT&CK techniques are shown: Remote System Discovery, Remote Access Tools, Create and Modify System Process, System Information Discovery, Virtualization Evasion, Process Injection, Scheduled Task / Job, Signed Binary Process Execution, Command and Scripting Interpreter, File and Directory Discovery, Masquerading, Ingress Tool Transfer, Obfuscated Files, Account Manipulation, and OS Credential Dumping.
 
-*©2021 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation.*
+:::image-end:::
 
-The Azure security layer in this diagram is based on Azure Security Benchmark (ASB) v3, which is a set of security rules that are implemented through Azure policies. ASB is based on a combination of rules from [CIS Center for Internet Security](https://www.cisecurity.org) and [National Institute of Standards and Technology](https://www.nist.gov). For more information about ASB, see [Overview of the Azure Security Benchmark v3](/security/benchmark/azure/overview).
+*Download a [Visio file](https://arch-center.azureedge.net/azure-monitor-integrate-security-components-2.vsdx) of this architecture.*
 
-The diagram doesn't contain all the Azure security services that are available, but it shows the security services that are most commonly used by organizations. All the security services that are identified in the architectural diagram can work together in any combination according to your IT environment and your organization's security requirements.
+*This image incorporates concepts and terminology from the MITRE ATT&CK® Framework developed by [The MITRE Corporation](https://attack.mitre.org/index.html). ATT&CK® is a registered trademark of The MITRE Corporation.*
 
+The Azure security layer shown in this diagram aligns with the Azure Security Benchmark (ASB) v3, which defines the Microsoft recommended security controls across identity, networking, compute, data, and governance.
+
+Currently, these controls are primarily implemented and monitored via:
+
+- Azure Policy.
+- Microsoft Defender for Cloud.
+- Built-in platform security defaults.
+
+The diagram doesn't include every available service. Instead, it includes commonly deployed, high-impact controls that directly mitigate ransomware attack paths.
 
 ### Workflow
 
-This section describes the components and services that appear in the diagram. Many of those are labeled with their ASB control codes, in addition to their abbreviated labels. The control codes correspond to the control domains that are listed in [Controls](/security/benchmark/azure/overview#controls). 
+The following workflow corresponds to the previous diagram:
 
-1.  **AZURE SECURITY BENCHMARK**
+1. Azure security services contribute to pre-breach protection for each of the following Zero Trust pillars: network, infrastructure and endpoints, application and data, and identity.
+1. Network services in the architecture include network security groups (NSG), a virtual private network (VPN) gateway, Azure Firewall, Azure Application Gateway with Azure Web Application Firewall, a network virtual appliance (NVA), Azure DDoS Network Protection, TLS/SSL, which provide encryption, Azure Private Link, and private endpoints.
+1. Infrastructure and endpoint services in the architecture include Azure Bastion, Microsoft Defender anti-malware service, disk encryption, Azure Key Vault, Azure Virtual Desktop RDP Shortpath, and Virtual Desktop reverse connect.
+1. Application and data services in the diagram include Azure Front Door with Web Application Firewall, Azure API Management, penetration testing, Azure Storage shared access signatures (SAS), private endpoints, an Azure Storage firewall, Azure Storage encryption, SQL auditing, SQL vulnerability assessment, and encryption for Azure SQL Database services.
+1. Identity services in the architecture include Azure role-based access control (Azure RBAC), Microsoft Entra multifactor authentication, Microsoft Entra ID Protection, Microsoft Entra Privileged Identity Management (PIM), and Microsoft Entra Conditional Access.
 
-    Each security control refers to one or more specific Azure security services. The architecture reference in this article shows some of them and their control numbers according to the ASB documentation. The controls include:
-
-    - Network security
-    - Identity management
-    - Privileged access
-    - Data protection
-    - Asset management
-    - Logging and threat detection
-    - Incident response
-    - Posture and vulnerability management
-    - Endpoint security
-    - Backup and recovery
-    - DevOps security
-    - Governance and strategy
-
-    For more information about security controls, see [Overview of the Azure Security Benchmark (v3)](/security/benchmark/azure/overview).
-
-2.  **NETWORK**
-
-    The following table describes the network services in the diagram.
-    
-    | Label | Description | Documentation |
-    |---|---|---|
-    | **NSG** | A free service that you attach to a network interface or subnet. An NSG allows you to filter TCP or UDP protocol traffic by using IP address ranges and ports for inbound and outbound connections. | [Network security groups](/azure/virtual-network/network-security-groups-overview) |
-    | **VPN** | A virtual private network (VPN) gateway that delivers a tunnel with IPSEC (IKE v1/v2) protection. | [VPN Gateway](https://azure.microsoft.com/services/vpn-gateway) |
-    | **AZURE FIREWALL** | A platform as a service (PaaS) that delivers protection in layer 4 and is attached to an entire virtual network. | [What is Azure Firewall](/azure/firewall/overview)? |
-    | **APP GW + WAF** | Azure Application Gateway with Web Application Firewall (WAF). Application Gateway is a load balancer for web traffic that works in layer 7 and adds WAF to protect applications that use HTTP and HTTPS. | [What is Azure Application Gateway](/azure/application-gateway/overview)? |
-    | **NVA** | Network Virtual Appliance (NVA), a virtual security services from the marketplace that is provisioned on VMs on Azure. | [Network Virtual Appliances](https://azure.microsoft.com/solutions/network-appliances) |
-    | **DDOS** | DDoS protection implemented on the virtual network to help you mitigate different types of DDoS attacks. | [Azure DDoS Network Protection overview](/azure/ddos-protection/ddos-protection-overview) |
-    | **TLS/SSL** | TLS/SSL deliver encryption in transit for most Azure services that exchange information, such as Azure Storage and Web Apps. | [Configure end-to-end TLS by using Application Gateway with PowerShell](/azure/application-gateway/application-gateway-end-to-end-ssl-powershell) |
-    | **PRIVATE LINK** | Service that allows you to create a private network for an Azure service that initially is exposed to the internet. | [What is Azure Private Link](/azure/private-link/private-link-overview)? |
-    | **PRIVATE ENDPOINT** | Creates a network interface and attaches it to the Azure service. Private Endpoint is part of Private Link. This configuration lets the service, by using a private endpoint, be part of your virtual network. | [What is a private endpoint](/azure/private-link/private-endpoint-overview)? |
-
-3.  **INFRASTRUCTURE AND ENDPOINTS**
-
-    The following table describes infrastructure and endpoint services that are shown in the diagram.
-
-    | Label | Description | Documentation |
-    |---|---|---|
-    | **BASTION** | Bastion provides jump server functionality. This service allows you to access your VMs through remote desktop protocol (RDP) or SSH without exposing your VMs to the internet. | [What is Azure Bastion](/azure/bastion/bastion-overview)? |
-    | **ANTIMALWARE** | Microsoft Defender provides anti-malware service and is part of Windows 10, Windows 11, Windows Server 2016, and Windows Server 2019. | [Microsoft Defender Antivirus in Windows](/microsoft-365/security/defender-endpoint/microsoft-defender-antivirus-windows?view=o365-worldwide) |
-    | **DISK ENCRYPT** | Disk Encryption allows you to encrypt the disk of a VM. | [Azure Disk Encryption for Windows VMs](/azure/virtual-machines/windows/disk-encryption-overview) |
-    | **KEYVAULT** | Key Vault, a service to store keys, secrets, and certificates with FIPS 140-2 Level 2 or 3. | [Azure Key Vault basic concepts](/azure/key-vault/general/basic-concepts) |
-    | **RDP SHORT** | Azure Virtual Desktop RDP Shortpath. This feature allows remote users to connect to the Virtual Desktop service from a private network. | [Azure Virtual Desktop RDP Shortpath for managed networks](/azure/virtual-desktop/shortpath) |
-    | **REVERSE CONNECT** | A built-in security feature from Azure Virtual Desktop. Reverse connect guarantees that remote users receive only pixel streams and don't reach the host VMs. | [Understanding Azure Virtual Desktop network connectivity](/azure/virtual-desktop/network-connectivity) |
-
-4.  **APPLICATION AND DATA**
-
-    The following table describes application and data services that are shown in the diagram.
-
-    | Label | Description | Documentation |
-    |---|---|---|
-    | **FRONTDOOR + WAF** | A content delivery network (CDN). Front Door combines multiple points of presence to deliver a better connection for users who access the service and adds WAF. | [What is Azure Front Door](/azure/frontdoor/front-door-overview)? |
-    | **API MANAGEMENT** | A service that delivers security for API calls and manages APIs across environments. | [About API Management](/azure/api-management/api-management-key-concepts) |
-    | **PENTEST** | A set of best practices to execute a penetration test in your environment, including Azure resources. | [Penetration testing](/azure/security/fundamentals/pen-testing) |
-    | **STORAGE SAS TOKEN** | A shared access token to allow others to access your Azure storage account. | [Grant limited access to Azure Storage resources using shared access signatures (SAS)](/azure/storage/common/storage-sas-overview) |
-    | **PRIVATE ENDPOINT** | Create a network interface and attach it to your storage account to configure it inside a private network on Azure. | [Use private endpoints for Azure Storage](/azure/storage/common/storage-private-endpoints) |
-    | **STORAGE FIREWALL** | Firewall that allows you to set a range of IP addresses that can access your storage account. | [Configure Azure Storage firewalls and virtual networks](/azure/storage/common/storage-network-security?tabs=azure-portal) |
-    | **ENCRYPTION**<br/>(Azure Storage) | Protects your storage account with encryption at rest. | [Azure Storage encryption for data at rest](/azure/storage/common/storage-service-encryption) |
-    | **SQL AUDIT** | Tracks database events and writes them to an audit log in your Azure storage account. | [Auditing for Azure SQL Database and Azure Synapse Analytics](/azure/azure-sql/database/auditing-overview) |
-    | **VULNERABILITY ASSESSMENT** | Service that helps you discover, track, and remediate potential database vulnerabilities. | [SQL vulnerability assessment helps you identify database vulnerabilities](/azure/azure-sql/database/sql-vulnerability-assessment?tabs=azure-powershell) |
-    | **ENCRYPTION**<br/>(Azure SQL) | Transparent data encryption (TDE) helps protect Azure SQL database services by encrypting data at rest. | [Transparent data encryption for SQL Database, SQL Managed Instance, and Azure Synapse Analytics](/azure/azure-sql/database/transparent-data-encryption-tde-overview?tabs=azure-portal) |
-
-5.  **IDENTITY**
-
-    The following table describes identity services that are shown in the diagram.
-
-    | Label | Description | Documentation |
-    |---|---|---|
-    | **RBAC** | Azure role-based access control (Azure RBAC) helps you manage access to Azure services by using granular permissions that are based on users' Microsoft Entra credentials. | [What is Azure role-based access control (Azure RBAC)](/azure/role-based-access-control/overview)? |
-    | **MFA** | Multifactor authentication offers additional types of authentication beyond user names and passwords. | [How it works: Microsoft Entra multifactor authentication](/azure/active-directory/authentication/concept-mfa-howitworks) |
-    | **ID PROTECTION** | Identity Protection, a security service from Microsoft Entra ID, analyzes trillions of signals per day to identify and protect users from threats. | [What is Identity Protection](/azure/active-directory/identity-protection/overview-identity-protection)? |
-    | **PIM** | Privileged Identity Management (PIM), a security service from Microsoft Entra ID. It helps you to provide superuser privileges temporarily for Microsoft Entra ID (for example, Global Admin) and Azure subscriptions (for example, owner or contributor). | [What is Microsoft Entra Privileged Identity Management](/azure/active-directory/privileged-identity-management/pim-configure)? |
-    | **COND ACC** | Conditional Access is an intelligent security service that uses policies that you define for various conditions to block or grant access to users. | [What is Conditional Access?](/azure/active-directory/conditional-access/overview) |
+The numbers in the ATT&CK matrix correspond to technique numbers assigned by [MITRE](https://attack.mitre.org/techniques/enterprise/).
 
 ### Components
 
-The example architecture in this article uses the following Azure components:
+- [Microsoft Entra ID](/entra/fundamentals/what-is-entra) is an identity and access management service. In this architecture, it manages user identities and access to external resources such as Microsoft 365 and the Azure portal, and internal resources such as apps on your corporate intranet network.
 
-- [Microsoft Entra ID](https://azure.microsoft.com/services/active-directory) is a cloud-based identity and access management service. Microsoft Entra ID helps your users to access external resources, such as Microsoft 365, the Azure portal, and thousands of other SaaS applications. It also helps them access internal resources, like apps on your corporate intranet network.
+- [Virtual Network](/azure/well-architected/service-guides/virtual-network) is a networking service that provides secure communication between Azure resources, the internet, and on-premises networks. In this architecture, it provides the private network infrastructure that supports secure connectivity and isolation for workloads.
 
-- [Azure Virtual Network](https://azure.microsoft.com/services/virtual-network) is the fundamental building block for your private network in Azure. Virtual Network enables many types of Azure resources to securely communicate with each other, the internet, and on-premises networks. Virtual Network provides a virtual network that benefits from Azure's infrastructure, such as scale, availability, and isolation.
+- [Azure Load Balancer](/azure/well-architected/service-guides/azure-load-balancer) is a low-latency layer-4 load balancing service for UDP and TCP traffic. Load Balancer is a zone-redundant service that can handle millions of concurrent flows. In this architecture, it ensures high availability and scalability by distributing inbound and outbound traffic across resources in the virtual network.
 
-- [Azure Load Balancer](https://azure.microsoft.com/services/load-balancer) is a high-performance, low-latency Layer 4 load-balancing service (inbound and outbound) for all UDP and TCP protocols. It's built to handle millions of requests per second while ensuring that your solution is highly available. Azure Load Balancer is zone-redundant, ensuring high availability across Availability Zones.
+- [Azure Virtual Machines](/azure/well-architected/service-guides/virtual-machines) is an infrastructure as a service (IaaS) offering that provides scalable compute resources. In this architecture, virtual machines host workloads that require direct control over the operating system and security configurations.
 
-- [Virtual machines](https://azure.microsoft.com/services/virtual-machines) is one of several types of on-demand, scalable computing resources that Azure offers. An Azure virtual machine (VM) gives you the flexibility of virtualization without having to buy and maintain the physical hardware that runs it.
+- [Azure Kubernetes Service (AKS)](/azure/well-architected/service-guides/azure-kubernetes-service) is a managed container orchestration service that simplifies deploying and managing Kubernetes clusters. In this architecture, AKS runs containerized applications and provides built-in features for security, governance, and continuous integration/continuous delivery (CI/CD).
 
-- [Azure Kubernetes service](https://azure.microsoft.com/services/kubernetes-service) (AKS) is a fully managed Kubernetes service for deploying and managing containerized applications. AKS provides serverless Kubernetes, continuous integration/continuous delivery (CI/CD), and enterprise-grade security and governance.
+- [Virtual Desktop](/azure/virtual-desktop/overview) is a desktop and app virtualization service that you can use to create remote desktops from the cloud. In this architecture, it provides secure access to corporate desktops for remote users. The architecture uses built-in features like [RDP Shortpath](/azure/virtual-desktop/shortpath) and [reverse connect](/azure/virtual-desktop/network-connectivity).
 
-- [Azure Virtual Desktop](https://azure.microsoft.com/services/virtual-desktop) is a desktop and app virtualization service that runs on the cloud to provide desktops for remote users.
+- [The Web Apps feature of Azure App Service](/azure/well-architected/service-guides/app-service-web-apps) hosts web applications, REST APIs, and mobile back ends. In this architecture, Web Apps hosts HTTP-based applications and provides security features like TLS and [private endpoints](/azure/private-link/private-endpoint-overview). You can develop applications in the language of your choice. Applications run and scale in both Windows and Linux-based environments.
 
-- [Web Apps](https://azure.microsoft.com/services/app-service/web) is an HTTP-based service for hosting web applications, REST APIs, and mobile back ends. You can develop in your favorite language, and applications run and scale with ease on both Windows and Linux-based environments.
+- [Azure Storage](/azure/storage/common/storage-introduction) is a scalable and secure storage solution for various data types, including blobs, files, queues, and tables. In this architecture, it stores application and system data with encryption at rest and supports secure access via [SAS tokens](/azure/storage/common/storage-sas-overview) and [private endpoints](/azure/private-link/private-endpoint-overview).
 
-- [Azure Storage](https://azure.microsoft.com/product-categories/storage) is highly available, massively scalable, durable, and secure storage for various data objects in the cloud, including object, blob, file, disk, queue, and table storage. All data written to an Azure storage account is encrypted by the service. Azure Storage provides you with fine-grained control over who has access to your data.
+- [SQL Database](/azure/well-architected/service-guides/azure-sql-database) is a managed relational database service that automates patching, backups, and monitoring. In this architecture, it provides secure and compliant data storage via features like [transparent data encryption](/azure/azure-sql/database/transparent-data-encryption-tde-overview), [auditing](/azure/azure-sql/database/auditing-overview), and [vulnerability assessments](/azure/defender-for-cloud/sql-azure-vulnerability-assessment-overview).
 
-- [Azure SQL database](https://azure.microsoft.com/products/azure-sql/database) is a fully managed PaaS database engine that handles most of the database management functions such as upgrading, patching, backups, and monitoring. It provides these functions without user involvement. SQL Database provides a range of built-in security and compliance features to help your application meet security and compliance requirements.
+- [Microsoft Fabric](/fabric/fundamentals/microsoft-fabric-overview) is a unified SaaS analytics platform that brings together data engineering, data warehousing, real-time analytics, and business intelligence. In this architecture, you can use Fabric for analytics workloads that need governed workspaces, OneLake encryption at rest, item-level role-based access, and centralized activity logging while operational data remains in services like SQL Database.
 
+- [Network security group (NSG)](/azure/virtual-network/network-security-groups-overview) is a free service that you attach to a network interface or subnet. An NSG allows you to filter TCP or UDP protocol traffic by using IP address ranges and ports for inbound and outbound connections.
+
+- [Azure VPN Gateway](/azure/vpn-gateway/vpn-gateway-about-vpngateways) is a virtual private network (VPN) gateway that provides a tunnel with IPSEC (IKE v1/v2) protection.
+
+- [Azure Firewall](/azure/well-architected/service-guides/azure-firewall) is a platform as a service (PaaS) that provides protection in layer 4 and is attached to an entire virtual network.
+
+- [Application Gateway](/azure/well-architected/service-guides/azure-application-gateway) is a load balancer for web traffic that works in layer 7 and adds Azure Web Application Firewall to protect applications that use HTTP and HTTPS.
+
+- [Network virtual appliance (NVA)](../../networking/guide/network-virtual-appliance-high-availability.md) is a virtual security service from the marketplace that's provisioned on VMs on Azure.
+
+- [Azure DDoS Protection](/azure/ddos-protection/ddos-protection-overview) implements DDoS protection on the virtual network to help you mitigate various types of DDoS attacks.
+
+- [Private Link](/azure/private-link/private-link-overview) enables you to create a private network for an Azure service that's initially exposed to the internet.
+
+- [Azure Bastion](/azure/bastion/bastion-overview) provides jump server functionality. You can use this service to access your VMs through remote desktop protocol (RDP) or SSH without exposing them to the internet.
+
+- [Microsoft Defender Antivirus in Windows](/microsoft-365/security/defender-endpoint/microsoft-defender-antivirus-windows) provides anti-malware services. It's part of Windows 10, Windows 11, Windows Server 2016, and Windows Server 2019.
+
+- [Encryption at host](/azure/virtual-machines/disk-encryption#encryption-at-host---end-to-end-encryption-for-your-vm-data) is an optional enhancement to Azure managed disks that provides end-to-end encryption for VM data, including temporary disks and disk caches, for supported VM sizes. Azure managed disks are encrypted at rest by default with server-side encryption (SSE).
+
+- [Key Vault](/azure/key-vault/general/overview) is a service for storing keys, secrets, and certificates with FIPS 140-2 Level 2 or 3.
+
+- [Azure Front Door](/azure/well-architected/service-guides/azure-front-door) is a content delivery network (CDN). It combines multiple points of presence to deliver a better connection for users who access the service. It also adds Azure Web Application Firewall.
+
+- [API Management](/azure/well-architected/service-guides/azure-api-management) is a service that provides security for API calls and manages APIs across environments.
+
+- [Azure RBAC](/azure/role-based-access-control/overview) helps you manage access to Azure services by using granular permissions that are based on users' Microsoft Entra credentials.
+
+- [Microsoft Entra multifactor authentication](/entra/identity/authentication/concept-mfa-howitworks) provides other types of authentication beyond user names and passwords.
+
+- [Privileged Identity Management (PIM)](/entra/id-governance/privileged-identity-management/pim-configure) helps you to provide superuser privileges temporarily for Microsoft Entra ID (for example, User Administrator) and Azure subscriptions (for example, Role Based Access Control Administrator or Key Vault Administrator).
+
+- [Conditional Access](/entra/identity/conditional-access/overview) is an intelligent security service that uses policies that you define for various conditions to block or grant user access.
+
+## Scenario details
+
+Pre-breach controls are designed to reduce attack surface, eliminate common misconfigurations, and block attackers before an intrusion begins. These controls align closely with Microsoft Zero Trust principles. Zero Trust is based on the philosophy that no resource is implicitly trusted and access is continuously verified.
+
+The goal of this article is to show how you can combine foundational Azure security services to disrupt common ransomware entry points identified in the threat map in the first article in this series, [Map threats to your IT environment](./map-threats-it-environment.yml).
+
+As pointed out in that article, ransomware attacks rarely start with sophisticated exploits. In most real-world incidents, attackers succeed because of:
+
+- Exposed services.
+- Weak identity controls.
+- Excessive privileges.
+- Flat networks.
+- Unencrypted data paths.
+
+The controls described in this article aren't advanced detection or response tools. Instead, they form the baseline security posture that makes ransomware campaigns significantly harder to run.
+
+When these controls are missing or misconfigured, attackers often succeed before detection tools even have a chance to send alerts.
+
+### Azure Security Benchmark
+
+Each security control in the Azure Security Benchmark refers to one or more specific Azure security services. The architecture reference in this article shows some of them. The controls include:
+
+- Network security.
+- Identity management.
+- Privileged access.
+- Data protection.
+- Asset management.
+- Logging and threat detection.
+- Incident response.
+- Posture and vulnerability management.
+- Endpoint security.
+- Backup and recovery.
+- DevOps security.
+- Governance and strategy.
+
+For more information about security controls, see [Overview of the Azure security controls (v3)](/security/benchmark/azure/overview-v3).
+
+### Potential use cases
+
+This article organizes Azure security services by resource type so you can directly map them to ransomware techniques identified earlier, such as:
+
+- Initial access through exposed services.
+- Credential theft and brute-force attacks.
+- Lateral movement across networks.
+- Unauthorized access to data stores.
+  
+The architecture diagram at the start of this article highlights how these services protect identities, networks, compute, applications, and data before an attacker establishes persistence.
 
 ## Contributors
 
-*This article is maintained by Microsoft. It was originally written by the following contributors.*
+*Microsoft maintains this article. The following contributors wrote this article.*
 
-Principal author: 
+Principal author:
 
- * [Rudnei Oliveira](https://www.linkedin.com/in/rudnei-r-oliveira-69443523) | Senior Customer Engineer
+- [Rudnei Oliveira](https://www.linkedin.com/in/rudnei-oliveira-69443523/) | Senior Azure Security Engineer
 
-Other contributors: 
+Other contributors:
 
- * [Gary Moore](https://www.linkedin.com/in/gwmoore) | Programmer/Writer
- * [Andrew Nathan](https://www.linkedin.com/in/andrew-nathan) | Senior Customer Engineering Manager
+- [Gary Moore](https://www.linkedin.com/in/gwmoore/) | Programmer/Writer
+- [Filipe Moreira](https://www.linkedin.com/in/filipefumaux/) | Cloud Solution Architect
+- [Andrew Nathan](https://www.linkedin.com/in/andrew-nathan/) | Senior Customer Engineering Manager
 
+*To see nonpublic LinkedIn profiles, sign in to LinkedIn.*
 
 ## Next steps
 
-Microsoft has more documentation that can help you secure your IT environment, and the following articles can be particularly helpful:
+This article focuses on preventing attacks before they start by applying foundational Azure security controls.
 
-- [Security in the Microsoft Cloud Adoption Framework for Azure](/azure/cloud-adoption-framework/secure). The Cloud Adoption Framework provides security guidance for your cloud journey by clarifying the processes, best practices, models, and experience.
-- [Microsoft Azure Well-Architected Framework](/azure/architecture/framework). The Azure Well-Architected Framework is a set of guiding tenets that you can use to improve the quality of a workload. The framework is based on five pillars: reliability, security, cost optimization, operational excellence, and performance efficiency.
-- [Microsoft Security Best Practices](/security/compass/compass). Microsoft Security Best Practices (formerly known as the *Azure Security Compass* or *Microsoft Security Compass*) is a collection of best practices that provide clear, actionable guidance for security-related decisions.
-- [Microsoft Cybersecurity Reference Architectures](/security/cybersecurity-reference-architecture/mcra) (MCRA). MCRA is a compilation of various Microsoft security reference architectures. 
+[The next article in the series](./microsoft-defender-xdr-build-second-layer-defense.yml) assumes that some attacks will still succeed and focuses on:
 
-In the following resources, you can find more information about the services, technologies, and terminologies that are mentioned in this article:
-
-- [What are public, private, and hybrid clouds?](https://azure.microsoft.com/overview/what-are-private-public-hybrid-clouds)
-- [Overview of the Azure Security Benchmark (v3)](/security/benchmark/azure/overview)
-- [Embrace proactive security with Zero Trust](/security/zero-trust/)
-- [Microsoft 365](/microsoft-365) subscription information
-- [Microsoft 365 Defender](/microsoft-365/security/defender/microsoft-365-defender)
+- Advanced threat detection.
+- Behavioral analytics.
+- Incident response and investigation.
 
 ## Related resources
 
-For more details about this reference architecture, see the other articles in this series:
+For more information about this reference architecture, see the other articles in this series:
 
-- Part 1: [Use Azure monitoring to integrate security components](../../guide/security/azure-monitor-integrate-security-components.yml)
-- Part 2: [Map threats to your IT environment](./map-threats-it-environment.yml)
-- Part 4: [Build the second layer of defense with Microsoft 365 Defender Security services](./microsoft-365-defender-build-second-layer-defense.yml)
-- Part 5: [Integration between Azure and Microsoft 365 Defender security services](./microsoft-365-defender-security-integrate-azure.yml)
+- Part 1: [Map threats to your IT environment](./map-threats-it-environment.yml)
+- Part 3: [Build the second layer of defense by using Microsoft Defender XDR Security services](./microsoft-defender-xdr-build-second-layer-defense.yml)
+- Part 4: [Integrate Azure and Microsoft Defender XDR security services](./microsoft-365-defender-security-integrate-azure.yml)
